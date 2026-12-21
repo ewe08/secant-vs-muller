@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение методов секущих и Мюллера</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e42;--blue:#1655a4;--teal:#007663;--rule:#d3dfe5}
+body{margin:0;color:var(--ink);background:#e8edf0;font:16px/1.44 Arial,sans-serif}
+section,nav{max-width:940px;margin:22px auto;background:white;padding:44px 54px}
+nav{display:flex;gap:12px 26px;flex-wrap:wrap;padding-block:16px;font-size:14px}
+a{color:var(--blue);text-underline-offset:3px}
+header{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid currentColor;
+padding-bottom:10px;color:#466074;font:bold 12px/1.35 Arial;letter-spacing:1px;text-transform:uppercase}
+h1,h2,h3{line-height:1.13;letter-spacing:-.025em;margin:24px 0 12px}
+h1,h2{font-family:Georgia,serif}
+h1{font-size:clamp(34px,5vw,51px)}h2{font-size:32px}h3{font-size:20px}
+p{margin:9px 0 14px}.lead{font-size:19px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;
+font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+td,th{padding:7px 9px;border-bottom:1px solid var(--rule)}
+th{background:#edf2f5}th:first-child,td:first-child{text-align:left}
+.s,.m{font-weight:bold}.s{color:var(--blue)}.m{color:var(--teal)}
+.overview td:nth-child(2){color:var(--blue)}.overview td:nth-child(3){color:var(--teal)}
+.overview tr:first-child td{font-weight:bold;border-bottom:2px solid #93a6b0}
+footer,.note,small{color:#455c6b;font-size:14px}footer{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.group{display:grid;grid-template-columns:52px 1fr 60px;align-items:center;font-size:13px;
+font-variant-numeric:tabular-nums;margin:7px 0}
+.group div div{display:flex;gap:8px;align-items:center;line-height:1.2}
+.group i{height:9px;background:var(--blue)}.group div div+div i{background:var(--teal)}
+.group small{text-align:right;font-size:12px}
+.formula{padding:10px 15px;margin:10px 0;background:#f2f6f7;font:19px/1.6 Georgia,serif;overflow-x:auto}
+math{font-size:1.08em}.formula div{white-space:nowrap}
+sub,sup{line-height:0}code{font-size:.92em;overflow-wrap:anywhere}
+.fail{color:#a0401d}.sub th{background:#e9f1f3;padding:6px 5px}
+.detail table{font-size:13px}.detail td,.detail th,.summary td,.summary th{padding:6px 5px}
+.detail td:nth-child(3),.detail td:nth-child(7){border-left:1px solid var(--rule)}
+.detail th[colspan="4"]{text-align:center}.summary{font-size:14px}
+@media(max-width:780px){section,nav{padding:20px;margin:10px 0}header{font-size:10px}h2{font-size:28px}.lead{font-size:17px}}
+@page{size:A4;margin:13mm}
+@media print{
+body{background:white;font-size:10.4pt;line-height:1.33;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{padding:0;margin:0;break-before:page}nav{display:none}nav+section{break-before:auto}
+header{font-size:9pt}h1{font-size:30pt}h2{font-size:21pt}h3{font-size:13pt;margin-top:15px}
+p{margin:7px 0 9px}.lead{font-size:13pt}.scroll{overflow:visible}
+footer,.note{font-size:9.5pt}table{font-size:10pt}td,th{padding:5px 6px}
+.formula{font-size:12pt;padding:6px 10px;margin:8px 0;overflow:visible}
+.summary td,.summary th{padding:4px 5px}.summary{font-size:9.5pt}.detail table{font-size:8.7pt}.detail td,.detail th{padding:3.3px 4px}
+.detail .sub th{padding:6px 4px}.group{margin:4px 0}a{color:inherit}
+}
+</style>
+<nav><a href="#main">Результаты</a><a href="#method">Формулы и пример</a>
+<a href="#data">15 функций</a><a href="#d1">Опыты 1–25</a><a href="#d2">26–50</a><a href="#d3">51–75</a></nav>
+<section id="main">
+<header>Математическое моделирование <span>Численный эксперимент</span></header>
+<h1>Сравнение методов<br>секущих и Мюллера</h1>
+<p class="lead">Для 15 уравнений проверены пять стартов. Там, где оба метода нашли заданный корень,
+Мюллеру в среднем потребовалось на <b>$saved % меньше итераций</b>. По среднему времени решения в этом запуске быстрее оказался <b>метод $faster</b>.</p>
+<div class="scroll"><table class="overview">
+<thead><tr><th>Показатель</th><th class="s">Секущие</th><th class="m">Мюллер</th></tr></thead>
+<tbody>$overview</tbody></table></div>
+<p class="note">Первая строка учитывает все 75 стартов. Остальные показатели рассчитаны по $count парам с общим успехом. Время дано на одно решение, включая вычисления в начальных узлах.</p>
+<h3>Как начальная точка влияет на число шагов</h3>
+<p class="note">По вертикали указано положение x₀ на отрезке от левой границы к правой.
+Верхняя полоса показывает среднее для <span class="s">секущих</span>, нижняя для <span class="m">Мюллера</span>.</p>
+$chart
+<h3>Почему число шагов и время дают разные оценки</h3>
+<p>Метод Мюллера сделал меньше шагов в $less из $count пар. Число шагов совпало в $ties случаях.
+На каждом шаге оба метода вычисляют функцию один раз. Метод Мюллера требует третьего начального узла. На каждом шаге он вычисляет разделённые разности и квадратный корень.
+При дешёвых вычислениях функции эти операции заметно влияют на время.</p>
+<p>Для простого корня гладкой функции типичный локальный порядок сходимости равен <a href="https://fncbook.com/secant/">1,618 у секущих</a> и <a href="https://home.iitk.ac.in/~pranab/ESO208/rajesh/06-07/MullerBairstow.pdf">1,839 у Мюллера</a>. Он описывает, как быстро убывает ошибка вблизи корня. Если вычисление функции занимает много времени, экономия вызовов у Мюллера может стать важнее стоимости построения параболы.</p>
+</section>
+<section id="method">
+<header>Математическое моделирование <span>Алгоритмы</span></header>
+<h2>Как получить следующее приближение</h2>
+<p>Ищем действительный корень уравнения f(x) = 0. Обозначим три последних узла через
+u = x<sub>k−2</sub>, v = x<sub>k−1</sub>, w = x<sub>k</sub>. На первом шаге это x₋₂, x₋₁ и x₀.
+Шесть входных чисел образуют три пары координат (u, f(u)), (v, f(v)), (w, f(w)).</p>
+<h3 class="s">Метод секущих</h3>
+<p>Проводим прямую через последние две точки графика. Её пересечение с осью абсцисс даёт</p>
+<div class="formula"><math><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+<mo>=</mo><mi>w</mi><mo>−</mo><mfrac><mrow><mi>f</mi><mo>(</mo><mi>w</mi><mo>)</mo><mo>(</mo><mi>w</mi><mo>−</mo><mi>v</mi><mo>)</mo></mrow>
+<mrow><mi>f</mi><mo>(</mo><mi>w</mi><mo>)</mo><mo>−</mo><mi>f</mi><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mfrac></math></div>
+<p>Далее сохраняем w и x<sub>k+1</sub>. При равных значениях функции секущая горизонтальна, и шаг выполнить нельзя.</p>
+<h3 class="m">Метод Мюллера</h3>
+<p>Через три точки с различными абсциссами строим интерполяционный полином Лагранжа степени не выше двух. Для узлов z₀ = u, z₁ = v, z₂ = w он имеет вид</p>
+<div class="formula"><math displaystyle="true"><msub><mi>P</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
+<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>2</mn></munderover>
+<mi>f</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="false">)</mo>
+<munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>j</mi><mo>≠</mo><mi>i</mi></mrow><mn>2</mn></munderover>
+<mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub></mrow>
+<mrow><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub></mrow></mfrac></math></div>
+<p>Для вычислений перенесём начало координат в w. При t = x − w тот же полином имеет вид P₂(w + t) = at² + bt + c. Коэффициенты найдём через наклоны двух соседних секущих.</p>
+<div class="formula">
+<div>d₁ = (f(v) − f(u)) / (v − u),　 d₂ = (f(w) − f(v)) / (w − v)</div>
+<div>a = (d₂ − d₁) / (w − u),　 b = d₂ + a(w − v),　 c = f(w)</div>
+<div>D = b² − 4ac,　 x<sub>k+1</sub> = w − 2c / (b ± √D)</div></div>
+<p>Выбираем знак, при котором модуль знаменателя больше. Так получаем ближайший к w корень параболы и уменьшаем потерю точности при вычитании. Если a = 0, используем прямую. При D &lt; 0 расчёт останавливается, поскольку рассматриваются только действительные числа. Затем заменяем (u, v, w) на (v, w, x<sub>k+1</sub>) и вычисляем только новое значение функции.</p>
+<h3>Один шаг для x³ − x − 2 = 0</h3>
+<p>Возьмём точки (1 ; −2), (1,5 ; −0,125) и (2 ; 4). У секущей наклон 8,25, поэтому
+x₁ = 2 − 4 / 8,25 ≈ <b class="s">1,515152</b>. Для параболы d₁ = 3,75, d₂ = 8,25, a = 4,5, b = 10,5, c = 4 и D = 38,25.</p>
+<p>По формуле Мюллера x₁ = 2 − 8 / (10,5 + √38,25) ≈ <b class="m">1,520518</b>.
+Следующая тройка узлов равна (1,5 ; 2 ; 1,520518). Невязка на первом шаге составляет 0,03684 у секущих и 0,00512 у Мюллера. Продолжаем до достижения допуска.</p>
+<footer>Формулы и выбор знака приведены в материалах
+<a href="https://eceweb.uwaterloo.ca/~dwharder/NumericalAnalysis/10RootFinding/mueller/complete.html">Университета Ватерлоо</a> и
+<a href="https://home.iitk.ac.in/~pranab/ESO208/rajesh/06-07/MullerBairstow.pdf">Индийского технологического института в Канпуре</a>.</footer>
+</section>
+<section id="data">
+<header>Математическое моделирование <span>Постановка и результаты</span></header>
+<h2>Пять стартов на каждом отрезке</h2>
+<p>Для отрезка [A, B] положим h = (B − A) / 10. В опыте с номером j от 1 до 5
+берём x₀ = A + 2jh, x₋₁ = x₀ − h, x₋₂ = x₀ − 2h. Итерации могут выходить за границы отрезка.</p>
+<p><b>Общий критерий остановки</b> — невязка |f(x)| ≤ $eps. Проверяем также начальные узлы.
+Предельное число итераций равно $limit. Успех засчитываем, если найденный корень лежит на заданном отрезке.
+Для контроля вычисляем корень α бисекцией. Наибольшая ошибка |x − α| среди успешных запусков составила $max_error.</p>
+<div class="scroll"><table class="summary"><thead>
+<tr><th>Функция f(x)</th><th>Отрезок</th><th>α</th><th>Пар</th><th class="s">k сек.</th><th class="m">k М.</th><th class="s">t сек.</th><th class="m">t М.</th></tr></thead>
+<tbody>$functions</tbody></table></div>
+<p class="note">k — среднее число шагов, t — среднее время в мкс по успешным парам. Углы заданы в радианах. Для числа вызовов функции к k прибавляем 2 у секущих и 3 у Мюллера.</p>
+<h3>Влияние формы функции</h3>
+<p>Для x² − 2 парабола совпала с самой функцией, поэтому Мюллеру хватило одного шага при всех стартах. Для x⁷ − 5 при x₀ = 0,8 секущим понадобилось 43 шага, Мюллеру — 8. Этот опыт заметно увеличил среднее для секущих.</p>
+<p>В $negative опытах у Мюллера получился отрицательный дискриминант уже на первом шаге. Для tan x − 2x при x₀ = 0,92 секущие сошлись к нулю, хотя на заданном отрезке искали α ≈ 1,16556. Поэтому одной малой невязки недостаточно для проверки выбора корня.</p>
+<footer>Измерения выполнены в $system с помощью perf_counter_ns. После пробного решения для каждого старта взята медиана из $series серий по $repeats решений с чередованием порядка методов. Время бисекции и оформления отчёта исключено. Повторный запуск — <code>python3 experiment.py</code>. Пример одного шага — <code>python3 experiment.py --step 1 -2 1.5 -0.125 2 4</code>.</footer>
+</section>
+$details
+</html>
