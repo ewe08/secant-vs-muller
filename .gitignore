@@ -7,6 +7,7 @@ __pycache__/
 # Локальные результаты и архив проекта
 /comparison.zip
 /report.html
+/submission/
 
 # Промежуточные файлы LaTeX
 *.aux
