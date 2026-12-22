@@ -58,16 +58,38 @@ def by_start(rows):
     return "".join(items)
 
 
-def summary(rows):
-    lines = []
+def function_stats(rows):
     for offset in range(0, len(rows), 5):
         group = rows[offset:offset+5]
         name, lo, hi, root = group[0][:4]
         pairs = common(group)
         a, b = [stats(pairs, i) for i in range(2)]
-        values = [name, f"[{compact(lo)} ; {compact(hi)}]", fmt(root, 8), str(len(pairs)),
+        yield name, lo, hi, root, len(pairs), a, b
+
+
+def summary(rows):
+    lines = []
+    for name, lo, hi, root, count, a, b in function_stats(rows):
+        values = [name, f"[{compact(lo)} ; {compact(hi)}]", fmt(root, 8), str(count),
                   fmt(a[0]), fmt(b[0]), fmt(a[3]), fmt(b[3])]
         lines.append("<tr>" + "".join(f"<td>{v}</td>" for v in values) + "</tr>")
+    return "".join(lines)
+
+
+def function_chart(functions):
+    # У числа шагов и времени разные шкалы, у обоих методов одна точка отсчёта.
+    metrics = (0, 3)
+    maxima = {i: max(max(a[i], b[i]) for *_, a, b in functions) for i in metrics}
+    lines = []
+    for name, *_, a, b in functions:
+        cells = []
+        for i in metrics:
+            bars = []
+            for value in (a[i], b[i]):
+                width = 100 * value / maxima[i]
+                bars.append(f'<div><i style="width:{width:.2f}%"></i><span>{fmt(value)}</span></div>')
+            cells.append(f'<td>{"".join(bars)}</td>')
+        lines.append(f'<tr><td>{escape(name)}</td>{"".join(cells)}</tr>')
     return "".join(lines)
 
 
@@ -117,7 +139,8 @@ def make_report(rows, eps, limit, series, repeats):
     template = Template(Path(__file__).with_name("template.html").read_text(encoding="utf-8"))
     return template.substitute(
         count=len(pairs), overview=overview(rows, pairs), chart=by_start(rows),
-        functions=summary(rows), details=detail_pages(rows),
+        functions=summary(rows), comparison=function_chart(list(function_stats(rows))),
+        details=detail_pages(rows),
         saved=fmt(100 * (1 - b[0]/a[0]), 1), faster=faster, less=less,
         ties=sum(left.iterations == right.iterations for (left, _), (right, _) in pairs),
         negative=sum(pair[1][0].status == "D < 0" for *_, pair in rows),

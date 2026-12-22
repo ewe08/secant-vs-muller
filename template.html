@@ -29,6 +29,12 @@ font-variant-numeric:tabular-nums;margin:7px 0}
 .group div div{display:flex;gap:8px;align-items:center;line-height:1.2}
 .group i{height:9px;background:var(--blue)}.group div div+div i{background:var(--teal)}
 .group small{text-align:right;font-size:12px}
+.comparison{table-layout:fixed;min-width:540px;font-size:14px}
+.comparison th:first-child{width:24%}.comparison th{text-align:left}
+.comparison td{padding:5px 9px}.comparison td div{position:relative;padding-right:48px;height:18px}
+.comparison i{display:block;height:8px;position:relative;top:5px;background:var(--blue)}
+.comparison div+div i{background:var(--teal)}
+.comparison td span{position:absolute;right:0;top:0;line-height:18px;font-size:13px}
 .formula{padding:10px 15px;margin:10px 0;background:#f2f6f7;font:19px/1.6 Georgia,serif;overflow-x:auto}
 math{font-size:1.08em}.formula div{white-space:nowrap}
 sub,sup{line-height:0}code{font-size:.92em;overflow-wrap:anywhere}
@@ -50,7 +56,7 @@ footer,.note{font-size:9.5pt}table{font-size:10pt}td,th{padding:5px 6px}
 }
 </style>
 <nav><a href="#main">Результаты</a><a href="#method">Формулы и пример</a>
-<a href="#data">15 функций</a><a href="#d1">Опыты 1–25</a><a href="#d2">26–50</a><a href="#d3">51–75</a></nav>
+<a href="#data">15 функций</a><a href="#charts">Шаги и время</a><a href="#d1">Опыты 1–25</a><a href="#d2">26–50</a><a href="#d3">51–75</a></nav>
 <section id="main">
 <header>Математическое моделирование <span>Численный эксперимент</span></header>
 <h1>Сравнение методов<br>секущих и Мюллера</h1>
@@ -121,6 +127,15 @@ x₁ = 2 − 4 / 8,25 ≈ <b class="s">1,515152</b>. Для параболы d�
 <p>Для x² − 2 парабола совпала с самой функцией, поэтому Мюллеру хватило одного шага при всех стартах. Для x⁷ − 5 при x₀ = 0,8 секущим понадобилось 43 шага, Мюллеру — 8. Этот опыт заметно увеличил среднее для секущих.</p>
 <p>В $negative опытах у Мюллера получился отрицательный дискриминант уже на первом шаге. Для tan x − 2x при x₀ = 0,92 секущие сошлись к нулю, хотя на заданном отрезке искали α ≈ 1,16556. Поэтому одной малой невязки недостаточно для проверки выбора корня.</p>
 <footer>Измерения выполнены в $system с помощью perf_counter_ns. После пробного решения для каждого старта взята медиана из $series серий по $repeats решений с чередованием порядка методов. Время бисекции и оформления отчёта исключено. Повторный запуск — <code>python3 experiment.py</code>. Пример одного шага — <code>python3 experiment.py --step 1 -2 1.5 -0.125 2 4</code>.</footer>
+</section>
+<section id="charts">
+<header>Математическое моделирование <span>Сравнение по функциям</span></header>
+<h2>Число шагов и время решения</h2>
+<p>Верхняя полоса — <span class="s">секущие</span>, нижняя — <span class="m">Мюллер</span>.
+Средние рассчитаны по стартам, где оба метода нашли заданный корень.</p>
+<div class="scroll"><table class="comparison">
+<thead><tr><th>Функция</th><th>Число шагов</th><th>Время, мкс</th></tr></thead>
+<tbody>$comparison</tbody></table></div>
 </section>
 $details
 </html>
